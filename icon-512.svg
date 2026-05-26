@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Miracle logo">
+  <defs>
+    <radialGradient id="g" cx="35%" cy="25%" r="75%">
+      <stop offset="0" stop-color="#fde68a"/>
+      <stop offset="0.52" stop-color="#f59e0b"/>
+      <stop offset="1" stop-color="#7c2d12"/>
+    </radialGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000" flood-opacity=".35"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="110" fill="#0f172a"/>
+  <circle cx="256" cy="256" r="184" fill="url(#g)" filter="url(#shadow)"/>
+  <path d="M256 88l44 116 124 9-96 79 31 121-103-66-103 66 31-121-96-79 124-9z" fill="#111827" opacity=".88"/>
+  <path d="M256 128l31 83 88 7-68 56 22 86-73-47-73 47 22-86-68-56 88-7z" fill="#fef3c7"/>
+  <text x="256" y="305" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="92" font-weight="900" fill="#111827">M</text>
+</svg>

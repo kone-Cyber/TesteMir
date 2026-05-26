@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#111827" />
+  <title>Miracle Dashboard</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --panel-2: #1f2937;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --line: rgba(255,255,255,.12);
+      --gold: #fbbf24;
+      --green: #34d399;
+      --red: #fb7185;
+      --blue: #60a5fa;
+      --purple: #a78bfa;
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(251,191,36,.18), transparent 30%),
+        radial-gradient(circle at top right, rgba(96,165,250,.15), transparent 28%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(12px);
+      background: rgba(15, 23, 42, .82);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .wrap {
+      width: min(1180px, calc(100% - 24px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand img {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.08);
+      padding: 6px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      line-height: 1.15;
+    }
+
+    .brand span {
+      display: block;
+      color: var(--muted);
+      font-size: .8rem;
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    button, input, select {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: .95rem;
+    }
+
+    button {
+      cursor: pointer;
+      transition: transform .15s ease, background .15s ease;
+      font-weight: 700;
+    }
+
+    button:hover { transform: translateY(-1px); background: rgba(255,255,255,.11); }
+    button.primary { background: linear-gradient(135deg, #f59e0b, #b45309); border-color: rgba(251,191,36,.4); color: #111827; }
+    button.danger { background: rgba(251,113,133,.12); border-color: rgba(251,113,133,.35); color: #fecdd3; }
+
+    main { padding: 22px 0 42px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.035));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: 0 18px 45px rgba(0,0,0,.18);
+    }
+
+    .metric small { color: var(--muted); display: block; margin-bottom: 8px; }
+    .metric strong { font-size: 1.55rem; }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 16px;
+    }
+
+    h2 { margin: 0 0 12px; font-size: 1.05rem; }
+
+    .form {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .form .full { grid-column: 1 / -1; }
+
+    label { color: var(--muted); font-size: .78rem; display: block; margin-bottom: 5px; }
+    input, select { width: 100%; }
+    select option { color: #111827; }
+
+    .runes {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .rune {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 12px;
+      background: rgba(255,255,255,.05);
+      text-align: center;
+    }
+
+    .rune .icon { font-size: 1.8rem; display: block; margin-bottom: 4px; }
+    .rune strong { display: block; }
+    .rune small { color: var(--muted); }
+    .rune button { margin-top: 8px; width: 100%; padding: 8px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      overflow: hidden;
+      border-radius: 14px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--line);
+      vertical-align: middle;
+    }
+
+    th { color: var(--muted); font-size: .78rem; font-weight: 700; }
+    td { font-size: .92rem; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 9px;
+      color: var(--text);
+      background: rgba(255,255,255,.06);
+      font-size: .82rem;
+    }
+
+    .muted { color: var(--muted); }
+    .gold { color: var(--gold); font-weight: 700; }
+
+    .chart {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 52px 1fr 70px;
+      gap: 9px;
+      align-items: center;
+      font-size: .86rem;
+    }
+
+    .bar {
+      height: 10px;
+      background: rgba(255,255,255,.08);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar > span {
+      display: block;
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #fbbf24, #60a5fa);
+      border-radius: inherit;
+    }
+
+    footer {
+      color: var(--muted);
+      text-align: center;
+      padding: 20px;
+      font-size: .83rem;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .layout { grid-template-columns: 1fr; }
+      .runes { grid-template-columns: repeat(2, 1fr); }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .actions { justify-content: flex-start; }
+    }
+
+    @media (max-width: 560px) {
+      .grid { grid-template-columns: 1fr; }
+      .form { grid-template-columns: 1fr; }
+      .runes { grid-template-columns: 1fr; }
+      table, thead, tbody, th, td, tr { display: block; }
+      thead { display: none; }
+      tr { border: 1px solid var(--line); border-radius: 14px; margin-bottom: 10px; padding: 8px; background: rgba(255,255,255,.04); }
+      td { border: 0; display: flex; justify-content: space-between; gap: 12px; }
+      td::before { content: attr(data-label); color: var(--muted); font-weight: 700; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap topbar">
+      <div class="brand">
+        <img src="assets/logo.svg" alt="Logo Miracle" />
+        <h1>Miracle Dashboard <span>Personagens, itens, backpacks de runas e golds</span></h1>
+      </div>
+      <div class="actions">
+        <button id="installBtn" class="primary" hidden>Instalar app</button>
+        <button id="exportBtn">Exportar backup</button>
+        <button id="resetBtn" class="danger">Limpar exemplo</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="grid" aria-label="Resumo financeiro">
+      <div class="card metric"><small>Valor total estimado</small><strong id="totalValue">0 golds</strong></div>
+      <div class="card metric"><small>Total de itens</small><strong id="totalItems">0</strong></div>
+      <div class="card metric"><small>Backpacks de runas</small><strong id="totalBps">0</strong></div>
+      <div class="card metric"><small>Personagens cadastrados</small><strong id="totalChars">0</strong></div>
+    </section>
+
+    <section class="layout">
+      <div class="card">
+        <h2>Adicionar item ao personagem</h2>
+        <form id="itemForm" class="form">
+          <div>
+            <label for="charName">Personagem</label>
+            <input id="charName" placeholder="Ex.: KnightMain" required />
+          </div>
+          <div>
+            <label for="itemName">Item</label>
+            <input id="itemName" placeholder="Ex.: Magic Plate Armor" required />
+          </div>
+          <div>
+            <label for="quantity">Quantidade</label>
+            <input id="quantity" type="number" min="1" value="1" required />
+          </div>
+          <div>
+            <label for="price">Preço unitário em golds</label>
+            <input id="price" type="number" min="0" value="0" required />
+          </div>
+          <div class="full">
+            <button class="primary" type="submit">Adicionar ao estoque</button>
+          </div>
+        </form>
+
+        <table aria-label="Itens cadastrados">
+          <thead>
+            <tr>
+              <th>Personagem</th>
+              <th>Item</th>
+              <th>Qtd.</th>
+              <th>Preço</th>
+              <th>Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="itemsTable"></tbody>
+        </table>
+      </div>
+
+      <aside class="card">
+        <h2>Backpacks de runas prontas</h2>
+        <p class="muted">Clique em “+1 BP” para somar uma backpack pronta no estoque.</p>
+        <div id="runes" class="runes"></div>
+
+        <h2 style="margin-top:18px">Distribuição por tipo</h2>
+        <div id="runeChart" class="chart"></div>
+      </aside>
+    </section>
+  </main>
+
+  <footer>
+    Exemplo de site estático com HTML, CSS e JS. Os dados ficam salvos no navegador usando localStorage.
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'miracle-dashboard-exemplo-v1';
+
+    const runeConfig = {
+      UH: { icon: '✚', label: 'Ultimate Healing' },
+      SD: { icon: '☠', label: 'Sudden Death' },
+      HMM: { icon: '✦', label: 'Heavy Magic Missile' },
+      GFB: { icon: '🔥', label: 'Great Fireball' },
+      EXPLO: { icon: '💥', label: 'Explosion' }
+    };
+
+    const exampleData = {
+      items: [
+        { char: 'KnightMain', name: 'Magic Plate Armor', qty: 1, price: 90000 },
+        { char: 'DruidMaker', name: 'Backpack de Mana Fluid', qty: 3, price: 2000 },
+        { char: 'SorcererPK', name: 'Wand of Inferno', qty: 1, price: 15000 }
+      ],
+      runes: { UH: 2, SD: 1, HMM: 4, GFB: 0, EXPLO: 1 }
+    };
+
+    let data = loadData();
+
+    function loadData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : structuredClone(exampleData);
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    }
+
+    function formatGold(value) {
+      return new Intl.NumberFormat('pt-BR').format(value) + ' golds';
+    }
+
+    function render() {
+      renderMetrics();
+      renderItems();
+      renderRunes();
+      renderRuneChart();
+      saveData();
+    }
+
+    function renderMetrics() {
+      const totalItems = data.items.reduce((sum, item) => sum + Number(item.qty), 0);
+      const totalValue = data.items.reduce((sum, item) => sum + Number(item.qty) * Number(item.price), 0);
+      const totalBps = Object.values(data.runes).reduce((sum, qty) => sum + Number(qty), 0);
+      const chars = new Set(data.items.map(item => item.char));
+
+      document.getElementById('totalValue').textContent = formatGold(totalValue);
+      document.getElementById('totalItems').textContent = totalItems;
+      document.getElementById('totalBps').textContent = totalBps;
+      document.getElementById('totalChars').textContent = chars.size;
+    }
+
+    function renderItems() {
+      const tbody = document.getElementById('itemsTable');
+      tbody.innerHTML = '';
+
+      data.items.forEach((item, index) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td data-label="Personagem"><span class="pill">🧙 ${escapeHtml(item.char)}</span></td>
+          <td data-label="Item">${escapeHtml(item.name)}</td>
+          <td data-label="Qtd.">${item.qty}</td>
+          <td data-label="Preço" class="gold">${formatGold(item.price)}</td>
+          <td data-label="Total" class="gold">${formatGold(item.qty * item.price)}</td>
+          <td data-label="Ação"><button class="danger" type="button" onclick="removeItem(${index})">Remover</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderRunes() {
+      const box = document.getElementById('runes');
+      box.innerHTML = '';
+
+      Object.entries(runeConfig).forEach(([key, cfg]) => {
+        const card = document.createElement('div');
+        card.className = 'rune';
+        card.innerHTML = `
+          <span class="icon">${cfg.icon}</span>
+          <strong>${key}</strong>
+          <small>${cfg.label}</small>
+          <div style="margin-top:8px"><span class="pill">${data.runes[key] || 0} BP</span></div>
+          <button type="button" onclick="addRune('${key}')">+1 BP</button>
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    function renderRuneChart() {
+      const chart = document.getElementById('runeChart');
+      const max = Math.max(1, ...Object.values(data.runes));
+      chart.innerHTML = '';
+
+      Object.keys(runeConfig).forEach(key => {
+        const qty = data.runes[key] || 0;
+        const width = Math.round((qty / max) * 100);
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+        row.innerHTML = `
+          <strong>${key}</strong>
+          <div class="bar"><span style="width:${width}%"></span></div>
+          <span class="muted">${qty} BP</span>
+        `;
+        chart.appendChild(row);
+      });
+    }
+
+    function addRune(key) {
+      data.runes[key] = (data.runes[key] || 0) + 1;
+      render();
+    }
+
+    function removeItem(index) {
+      data.items.splice(index, 1);
+      render();
+    }
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>'"]/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;'
+      }[char]));
+    }
+
+    document.getElementById('itemForm').addEventListener('submit', event => {
+      event.preventDefault();
+      const item = {
+        char: document.getElementById('charName').value.trim(),
+        name: document.getElementById('itemName').value.trim(),
+        qty: Number(document.getElementById('quantity').value),
+        price: Number(document.getElementById('price').value)
+      };
+      data.items.push(item);
+      event.target.reset();
+      document.getElementById('quantity').value = 1;
+      document.getElementById('price').value = 0;
+      render();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (confirm('Deseja limpar seus dados e voltar ao exemplo inicial?')) {
+        data = structuredClone(exampleData);
+        render();
+      }
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'backup-miracle-dashboard.json';
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+
+    window.addEventListener('beforeinstallprompt', event => {
+      event.preventDefault();
+      deferredPrompt = event;
+      installBtn.hidden = false;
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.hidden = true;
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(console.error);
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
